@@ -32,7 +32,7 @@ jobs:
             bundler_version: "4.0.15"
 
           - repo: "rubicure-playground"
-            ruby_version: "4.0.10"
+            ruby_version: "4.1.0-preview2"
             bundler_version: "4.0.15"
 
           - repo: "sashimi_tanpopo"
