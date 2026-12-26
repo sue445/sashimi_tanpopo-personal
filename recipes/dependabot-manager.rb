@@ -12,20 +12,20 @@ update_file ".github/workflows/dependabot-manager.yml" do |content|
       dependabot-auto-merge:
         uses: sue445/workflows/.github/workflows/dependabot-auto-merge.yml@main
         with:
+          client-id: ${{ vars.GH_APP_CLIENT_ID }}
           repo-name: #{params[:repo_name]}
         secrets:
           # TODO: Set secrets to Dependabot secrets
-          app-id: ${{ secrets.GH_APP_ID }}
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
           slack-webhook: ${{ secrets.SLACK_WEBHOOK }}
 
       dependabot-security-alert:
         uses: sue445/workflows/.github/workflows/dependabot-security-alert.yml@main
         with:
+          client-id: ${{ vars.GH_APP_CLIENT_ID }}
           repo-name: #{params[:repo_name]}
         secrets:
           # TODO: Set secrets to Dependabot secrets
-          app-id: ${{ secrets.GH_APP_ID }}
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
           slack-webhook: ${{ secrets.SLACK_WEBHOOK }}
   YAML
