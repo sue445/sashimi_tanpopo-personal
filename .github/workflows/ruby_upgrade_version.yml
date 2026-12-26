@@ -25,15 +25,12 @@ jobs:
 
           - repo: "dockerhub-slack-webhook"
             ruby_version: "4.0.10"
-            bundler_version: "4.0.15"
 
           - repo: "emoy_webhook"
             ruby_version: "4.0.10"
-            bundler_version: "4.0.15"
 
           - repo: "rubicure-playground"
             ruby_version: "4.1.0-preview2"
-            bundler_version: "4.0.15"
 
           - repo: "sashimi_tanpopo"
             ruby_version: "4.0.10"
@@ -41,28 +38,22 @@ jobs:
           # NOTE: Dependent on https://hub.docker.com/r/cimg/ruby
           - repo: "cure-mastodon-bots"
             ruby_version: "4.0"
-            bundler_version: "4.0.15"
 
           - repo: "precure-birthday-calendar"
             ruby_version: "4.0"
-            bundler_version: "4.0.15"
 
           - repo: "pretty-all-friends-birthday-calendar"
             ruby_version: "4.0"
-            bundler_version: "4.0.15"
 
           - repo: "tweet_pixels"
             ruby_version: "4.0"
-            bundler_version: "4.0.20"
 
           # c.f. https://cloud.google.com/functions/docs/concepts/execution-environment#ruby
           - repo: "pribirthdaybot"
             ruby_version: "4.0"
-            bundler_version: "4.0.15"
 
           - repo: "regional-rb-calendar"
             ruby_version: "4.0"
-            bundler_version: "4.0.15"
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -109,22 +100,6 @@ jobs:
           pr-title:             "Upgrade to Ruby ${{ matrix.ruby_version }} :gem:"
           pr-body:              "ref. https://github.com/sue445/sashimi_tanpopo-personal/commit/${{ github.sha }}"
           pr-source-branch:     "ruby_${{ matrix.ruby_version }}"
-          pr-assignees:         "${{ env.ASSIGNEE }}"
-          only-changes-summary: "true"
-          github-token:         "${{ steps.generate_token.outputs.token }}"
-
-      - name: Run recipes/ruby_bundler_version.rb
-        uses: sue445/sashimi_tanpopo_action@v0.7.2
-        with:
-          recipe-files:         "${{ github.workspace }}/recipes/ruby_bundler_version.rb"
-          target-dir:           "${{ github.workspace }}/tmp/repo"
-          params:               "bundler_version:${{ matrix.bundler_version }}"
-          dry-run:              "${{ env.DRY_RUN }}"
-          github-repository:    "${{ env.NAMESPACE }}/${{ matrix.repo }}"
-          message:              "Upgrade to Bundler ${{ matrix.bundler_version }}"
-          pr-title:             "Upgrade to Bundler ${{ matrix.bundler_version }}"
-          pr-body:              "ref. https://github.com/sue445/sashimi_tanpopo-personal/commit/${{ github.sha }}"
-          pr-source-branch:     "bundler_${{ matrix.bundler_version }}"
           pr-assignees:         "${{ env.ASSIGNEE }}"
           only-changes-summary: "true"
           github-token:         "${{ steps.generate_token.outputs.token }}"
