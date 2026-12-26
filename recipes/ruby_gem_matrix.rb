@@ -1,6 +1,7 @@
 RUBY_VERSIONS = %w(
   3.4
   4.0
+  4.1
 )
 
 require_relative "../misc/ruby_gem_matrix_helper"

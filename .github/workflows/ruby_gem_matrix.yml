@@ -106,13 +106,14 @@ jobs:
           github-repository: "${{ env.NAMESPACE }}/${{ matrix.repo }}"
           pr-body:           "ref. https://github.com/sue445/sashimi_tanpopo-personal/commit/${{ github.sha }}"
           pr-assignees:      "${{ env.ASSIGNEE }}"
+          pr-labels:         "chore"
           only-changes-summary: "true"
           github-token:      "${{ steps.generate_token.outputs.token }}"
 
           # TODO: Fix followings when add new ruby version
-          message:          "CI against for Ruby 4.0"
-          pr-title:         "CI against for Ruby 4.0"
-          pr-source-branch: "ruby_4.0"
+          message:          "CI against for Ruby 4.1"
+          pr-title:         "CI against for Ruby 4.1"
+          pr-source-branch: "ruby_4.1"
 
       - name: Slack Notification (not success)
         uses: act10ns/slack@v2.2.0
