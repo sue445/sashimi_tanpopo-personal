@@ -33,7 +33,7 @@ jobs:
             ruby_version: "4.1"
 
           - repo: "sashimi_tanpopo"
-            ruby_version: "4.0"
+            ruby_version: "4.1"
 
           # NOTE: Dependent on https://hub.docker.com/r/cimg/ruby
           - repo: "cure-mastodon-bots"
