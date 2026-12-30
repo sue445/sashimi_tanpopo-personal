@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - .github/workflows/rbs-collection-updater.yml
+      - misc/util.rb
       - recipes/rbs-collection-updater.rb
 
 env:

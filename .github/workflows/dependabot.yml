@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - .github/workflows/dependabot.yml
+      - misc/util.rb
       - recipes/dependabot.rb
       - recipes/dependabot-manager.rb
 
