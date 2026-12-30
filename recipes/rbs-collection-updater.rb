@@ -1,0 +1,21 @@
+update_file ".github/workflows/rbs-collection-updater.yml" do |content|
+  content.replace(<<~YAML)
+    name: rbs-collection-updater
+
+    on:
+      schedule:
+        - cron: "0 0 1 * *" # Run monthly
+      workflow_dispatch:
+
+    jobs:
+      build:
+        uses: sue445/workflows/.github/workflows/rbs-collection-updater.yml@main
+        with:
+          client-id: ${{ vars.GH_APP_CLIENT_ID }}
+          assignees: sue445
+          auto-merge: true
+        secrets:
+          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          slack-webhook: ${{ secrets.SLACK_WEBHOOK }}
+  YAML
+end
