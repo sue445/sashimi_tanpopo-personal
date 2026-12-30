@@ -1,19 +1,13 @@
-def indent(content, amount)
-  result = ""
-  content.each_line do |line|
-    result << " " * amount + line
-  end
-  result
-end
+require_relative "../misc/util"
 
 HEADER = indent(<<~YAML, 2)
-###########################################################
-# NOTE: following sections are auto generated. DO NOT EDIT!
-###########################################################
+  ###########################################################
+  # NOTE: following sections are auto generated. DO NOT EDIT!
+  ###########################################################
 YAML
 
 FOOTER = indent(<<~YAML, 2)
-###########################################################
+  ###########################################################
 YAML
 
 update_file ".github/dependabot.yml" do |content|

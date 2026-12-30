@@ -1,0 +1,104 @@
+name: Update rbs-collection-updater.yml
+
+on:
+  push:
+    paths:
+      - .github/workflows/rbs-collection-updater.yml
+      - misc/util.rb
+      - recipes/rbs-collection-updater.rb
+
+env:
+  NAMESPACE: sue445
+  ASSIGNEE:  sue445
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+
+      matrix:
+        include:
+          - repo: "connpass_api_v2-ruby"
+          - repo: "doorkeeper_jp"
+          - repo: "funnel_http"
+          - repo: "kagaribi"
+          - repo: "rb-wasm-vdom"
+          - repo: "rbpacker"
+          - repo: "sashimi_tanpopo"
+          - repo: "x_post_sanitizer"
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          submodules: true
+
+      - name: Generate token
+        id: generate_token
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          client-id:    ${{ vars.GH_APP_CLIENT_ID }}
+          private-key:  ${{ secrets.GH_PRIVATE_KEY }}
+          owner:        ${{ env.NAMESPACE }}
+          repositories: ${{ matrix.repo }}
+
+      - name: checkout target repo
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: ${{ env.NAMESPACE }}/${{ matrix.repo }}
+          token:      ${{ steps.generate_token.outputs.token }}
+          path:       tmp/repo/
+
+      - run: ls -la tmp/repo/
+
+      - name: Generate arguments
+        run: |
+          set -xe
+          if [ "${GITHUB_REF}" == "refs/heads/main" ]; then
+            dry_run="false"
+          else
+            dry_run="true"
+          fi
+          echo "DRY_RUN=${dry_run}" >> $GITHUB_ENV
+
+      - name: Run recipes/bundler-updater.rb
+        uses: sue445/sashimi_tanpopo_action@v0.7.2
+        with:
+          recipe-files:         "${{ github.workspace }}/recipes/rbs-collection-updater.rb"
+          target-dir:           "${{ github.workspace }}/tmp/repo"
+          params:               "ruby_version:${{ matrix.ruby_version }}"
+          dry-run:              "${{ env.DRY_RUN }}"
+          github-repository:    "${{ env.NAMESPACE }}/${{ matrix.repo }}"
+          message:              "Update rbs-collection-updater.yml"
+          pr-title:             "Update rbs-collection-updater.yml"
+          pr-body:              "ref. https://github.com/sue445/sashimi_tanpopo-personal/commit/${{ github.sha }}"
+          pr-source-branch:     "update-rbs-collection-updater"
+          pr-assignees:         "${{ env.ASSIGNEE }}"
+          pr-labels:            "chore"
+          only-changes-summary: "true"
+          github-token:         "${{ steps.generate_token.outputs.token }}"
+
+      - name: Slack Notification (not success)
+        uses: act10ns/slack@v2.2.0
+        if: "! success()"
+        continue-on-error: true
+        with:
+          status: ${{ job.status }}
+          webhook-url: ${{ secrets.SLACK_WEBHOOK }}
+          matrix: ${{ toJson(matrix) }}
+
+  notify:
+    needs:
+      - build
+
+    runs-on: ubuntu-slim
+
+    steps:
+      - name: Slack Notification (success)
+        uses: act10ns/slack@v2.2.0
+        if: always()
+        continue-on-error: true
+        with:
+          status: ${{ job.status }}
+          webhook-url: ${{ secrets.SLACK_WEBHOOK }}
