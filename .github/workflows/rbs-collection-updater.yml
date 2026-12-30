@@ -67,7 +67,7 @@ jobs:
         with:
           recipe-files:         "${{ github.workspace }}/recipes/rbs-collection-updater.rb"
           target-dir:           "${{ github.workspace }}/tmp/repo"
-          params:               "ruby_version:${{ matrix.ruby_version }}"
+          params:               "repo_name:${{ env.NAMESPACE }}/${{ matrix.repo }}"
           dry-run:              "${{ env.DRY_RUN }}"
           github-repository:    "${{ env.NAMESPACE }}/${{ matrix.repo }}"
           message:              "Update rbs-collection-updater.yml"

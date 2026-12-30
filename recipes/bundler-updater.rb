@@ -11,6 +11,7 @@ update_file ".github/workflows/bundler-updater.yml" do |content|
       build:
         uses: sue445/workflows/.github/workflows/bundler-updater.yml@main
         with:
+          repo-name: #{params[:repo_name]}
           client-id: ${{ vars.GH_APP_CLIENT_ID }}
           assignees: sue445
           auto-merge: true
