@@ -1,0 +1,105 @@
+name: Update bundler-updater.yml
+
+on:
+  push:
+    paths:
+      - .github/workflows/bundler-updater.yml
+      - recipes/bundler-updater.rb
+
+env:
+  NAMESPACE: sue445
+  ASSIGNEE:  sue445
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+
+      matrix:
+        include:
+          - repo: "cure-mastodon-bots"
+          - repo: "dockerhub-slack-webhook"
+          - repo: "emoy_webhook"
+          - repo: "precure-birthday-calendar"
+          - repo: "pretty-all-friends-birthday-calendar"
+          - repo: "pribirthdaybot"
+          - repo: "rb-wasm-vdom"
+          - repo: "regional-rb-calendar"
+          - repo: "rubicure-playground"
+          - repo: "tweet_pixels"
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          submodules: true
+
+      - name: Generate token
+        id: generate_token
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          client-id:    ${{ vars.GH_APP_CLIENT_ID }}
+          private-key:  ${{ secrets.GH_PRIVATE_KEY }}
+          owner:        ${{ env.NAMESPACE }}
+          repositories: ${{ matrix.repo }}
+
+      - name: checkout target repo
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: ${{ env.NAMESPACE }}/${{ matrix.repo }}
+          token:      ${{ steps.generate_token.outputs.token }}
+          path:       tmp/repo/
+
+      - run: ls -la tmp/repo/
+
+      - name: Generate arguments
+        run: |
+          set -xe
+          if [ "${GITHUB_REF}" == "refs/heads/main" ]; then
+            dry_run="false"
+          else
+            dry_run="true"
+          fi
+          echo "DRY_RUN=${dry_run}" >> $GITHUB_ENV
+
+      - name: Run recipes/bundler-updater.rb
+        uses: sue445/sashimi_tanpopo_action@v0.7.2
+        with:
+          recipe-files:         "${{ github.workspace }}/recipes/bundler-updater.rb"
+          target-dir:           "${{ github.workspace }}/tmp/repo"
+          params:               "ruby_version:${{ matrix.ruby_version }}"
+          dry-run:              "${{ env.DRY_RUN }}"
+          github-repository:    "${{ env.NAMESPACE }}/${{ matrix.repo }}"
+          message:              "Update bundler-updater.yml"
+          pr-title:             "Update bundler-updater.yml"
+          pr-body:              "ref. https://github.com/sue445/sashimi_tanpopo-personal/commit/${{ github.sha }}"
+          pr-source-branch:     "update-bundler-updater"
+          pr-assignees:         "${{ env.ASSIGNEE }}"
+          pr-labels:            "chore"
+          only-changes-summary: "true"
+          github-token:         "${{ steps.generate_token.outputs.token }}"
+
+      - name: Slack Notification (not success)
+        uses: act10ns/slack@v2.2.0
+        if: "! success()"
+        continue-on-error: true
+        with:
+          status: ${{ job.status }}
+          webhook-url: ${{ secrets.SLACK_WEBHOOK }}
+          matrix: ${{ toJson(matrix) }}
+
+  notify:
+    needs:
+      - build
+
+    runs-on: ubuntu-slim
+
+    steps:
+      - name: Slack Notification (success)
+        uses: act10ns/slack@v2.2.0
+        if: always()
+        continue-on-error: true
+        with:
+          status: ${{ job.status }}
+          webhook-url: ${{ secrets.SLACK_WEBHOOK }}
