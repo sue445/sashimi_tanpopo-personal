@@ -63,7 +63,7 @@ jobs:
           echo "DRY_RUN=${dry_run}" >> $GITHUB_ENV
 
       - name: Run recipes/bundler-updater.rb
-        uses: sue445/sashimi_tanpopo_action@v0.7.2
+        uses: sue445/sashimi_tanpopo_action@v0.7.3
         with:
           recipe-files:         "${{ github.workspace }}/recipes/rbs-collection-updater.rb"
           target-dir:           "${{ github.workspace }}/tmp/repo"
