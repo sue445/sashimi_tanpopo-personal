@@ -1,5 +1,7 @@
+require_relative "../misc/util"
+
 update_file ".github/workflows/bundler-updater.yml" do |content|
-  content.replace(<<~YAML)
+  yaml = <<~YAML
     name: bundler-updater
 
     on:
@@ -15,8 +17,19 @@ update_file ".github/workflows/bundler-updater.yml" do |content|
           client-id: ${{ vars.GH_APP_CLIENT_ID }}
           assignees: sue445
           auto-merge: true
-        secrets:
-          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
-          slack-webhook: ${{ secrets.SLACK_WEBHOOK }}
   YAML
+
+  if File.exist?(".tool-versions") && File.read(".tool-versions").match?(/^ruby /)
+    yaml << indent(<<~YAML, 6)
+      ruby-version: .tool-versions
+    YAML
+  end
+
+  yaml << indent(<<~YAML, 4)
+    secrets:
+      private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+      slack-webhook: ${{ secrets.SLACK_WEBHOOK }}
+  YAML
+
+  content.replace(yaml)
 end
